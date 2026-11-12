@@ -1,31 +1,34 @@
-import { expect } from "@playwright/test";
+import { expect } from '@playwright/test';
 
+// Page Object: /checkout, dirección de entrega y facturación + revisión del pedido (estación 3).
 export class BillingPage {
   constructor(page) {
     this.page = page;
-    this.country = page.locator('[data-test="country"]');
-    this.postalCode = page.locator('[data-test="postal_code"]');
-    this.houseNumber = page.locator('[data-test="house_number"]');
-    this.street = page.locator('[data-test="street"]');
-    this.city = page.locator('[data-test="city"]');
-    this.state = page.locator('[data-test="state"]');
-    this.proceedToPayment = page.locator('[data-test="proceed-3"]');
+    this.deliveryLines = page.locator('#address_delivery li:not(:has(h3))');
+    this.invoiceLines = page.locator('#address_invoice li:not(:has(h3))');
+    this.orderRows = page.locator('#cart_info tbody tr');
+    this.commentBox = page.locator('textarea[name="message"]');
+    this.placeOrderLink = page.getByRole('link', { name: 'Place Order' });
   }
 
-  // La tienda carga la dirección guardada con retraso y vuelve a rellenar
-  // el formulario. Si escribimos antes, se borra lo escrito.
+  rowFor(productName) {
+    return this.orderRows.filter({ hasText: productName });
+  }
+
+  // Excepción consciente: espera un ESTADO para sincronizar (no verifica negocio).
+  // La tienda carga la dirección de la cuenta después de navegar; se espera a que exista.
   async waitForSavedAddress() {
-    await expect(this.street).toHaveValue(/.+/);
-    await expect(this.city).toHaveValue(/.+/);
+    await expect(this.deliveryLines.first()).toHaveText(/.+/);
+    await expect(this.invoiceLines.first()).toHaveText(/.+/);
   }
 
-  async fillBilling({ country, postalCode, houseNumber }) {
-    await this.country.selectOption({ label: country });
-    await this.postalCode.fill(postalCode);
-    await this.houseNumber.fill(houseNumber);
+  async fillComment(comment) {
+    await this.commentBox.fill(comment);
   }
 
   async continueToPayment() {
-    await this.proceedToPayment.click();
+    await expect(this.placeOrderLink).toBeEnabled();
+    await this.placeOrderLink.click();
+    await this.page.waitForURL(/\/payment/);
   }
 }

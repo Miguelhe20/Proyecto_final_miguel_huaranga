@@ -1,25 +1,39 @@
-import { test, expect } from "../fixtures";
-import dataLogin from "../../test-data/data-login.json";
+import { test, expect } from '@playwright/test';
+import { LoginPage } from '../../pages/LoginPage.js';
 
-test.describe("Autenticación", () => {
-  test("CP-AUTH-01: inicio de sesion", async ({ loginPage, credentials }) => {
-    await loginPage.login(credentials.username, credentials.password);
-    await expect(loginPage.page).toHaveURL("/logged-in-successfully/");
-    await expect(loginPage.successMessage).toBeVisible();
-    await expect( loginPage.page.getByRole("link", { name: "Log out" })).toBeVisible();
+const MENSAJE_ERROR = 'Your email or password is incorrect!';
+
+test.describe('Autenticación', () => {
+  let loginPage;
+
+  test.beforeEach(async ({ page }) => {
+    // Los anuncios del sitio a veces tapan botones y vuelven inestable el test.
+    await page.route(/googlesyndication|doubleclick|googleads/, (route) => route.abort());
+
+    loginPage = new LoginPage(page);
+    await loginPage.goto();
   });
 
-  for (const { id, name, username, password, error } of dataLogin) {
-    test(`${id}: ${name}`, async ({ loginPage, credentials }) => {
-      await loginPage.login(username ?? credentials.username, password);
-      await expect(loginPage.errorMessage).toHaveText(error);
-      await expect(loginPage.page).toHaveURL(/practice-test-login/);
-    });
-  }  
+  test('login exitoso', async ({ page }) => {
+    await loginPage.login(process.env.LOGIN_EMAIL, process.env.LOGIN_PASSWORD);
 
-  test("CP-AUTH-04: cerrar sesión", async ({ loggedInPage, loginPage }) => {
-    await loggedInPage.getByRole("link", { name: "Log out" }).click();
-    await expect(loginPage.page).toHaveURL(/practice-test-login/);
-    await expect(loginPage.submitButton).toBeVisible();
+    // Esperas explícitas (3 assertions)
+    await expect(page).toHaveURL(/^https:\/\/automationexercise\.com\/?$/, { timeout: 10000 });
+    await expect(page.getByText('Logged in as')).toBeVisible();
+    await expect(page.getByRole('link', { name: /Logout/ })).toBeVisible();
+  });
+
+  test('email inválido', async ({ page }) => {
+    await loginPage.login('no.existe.qa@ejemplo.com', process.env.LOGIN_PASSWORD);
+
+    await expect(loginPage.errorMessage).toHaveText(MENSAJE_ERROR);
+    await expect(page).toHaveURL(/\/login/);
+  });
+
+  test('contraseña inválida', async ({ page }) => {
+    await loginPage.login(process.env.LOGIN_EMAIL, 'ClaveIncorrecta!999');
+
+    await expect(loginPage.errorMessage).toHaveText(MENSAJE_ERROR);
+    await expect(page).toHaveURL(/\/login/);
   });
 });
