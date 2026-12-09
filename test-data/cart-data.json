@@ -1,0 +1,8 @@
+{
+  "items": [
+    { "productName": "Blue Top", "quantity": 1 },
+    { "productName": "Men Tshirt", "quantity": 3 }
+  ],
+  "multiple": ["Blue Top", "Men Tshirt", "Sleeveless Dress"],
+  "toRemove": "Blue Top"
+}

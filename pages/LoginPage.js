@@ -10,6 +10,10 @@ export class LoginPage {
     this.password = page.locator('[data-qa="login-password"]');
     this.loginButton = page.locator('[data-qa="login-button"]');
     this.errorMessage = page.getByText('Your email or password is incorrect!');
+
+    // Visibles solo con la sesión iniciada.
+    this.loggedInAs = page.getByText('Logged in as');
+    this.logoutLink = page.getByRole('link', { name: /Logout/ });
   }
 
   // baseURL (config) + ruta corta
@@ -21,5 +25,9 @@ export class LoginPage {
     await this.email.fill(email);
     await this.password.fill(password);
     await this.loginButton.click();
+  }
+
+  async logout() {
+    await this.logoutLink.click();
   }
 }

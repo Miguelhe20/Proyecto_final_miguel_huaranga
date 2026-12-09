@@ -1,5 +1,7 @@
 import { test, testWithSession, expect, checkoutData } from '../fixtures.js';
 
+// Checkout: SIN reintentos. Cada intento de CP-CHECKOUT-01 crearía un pedido real.
+
 // CP-CHECKOUT-01: el MISMO flujo corre una vez por cada conjunto de datos del JSON.
 for (const order of checkoutData.orders) {
   test.describe(`Pedido completo con el conjunto ${order.id}`, () => {
@@ -9,29 +11,39 @@ for (const order of checkoutData.orders) {
       checkoutAtBilling: billingPage,
       paymentPage,
     }) => {
-      await expect(billingPage.rowFor(order.productName)).toBeVisible();
-      await billingPage.fillComment(order.comment);
-      await billingPage.continueToPayment();
-      await paymentPage.payWithCard(checkoutData.card);
-      await expect(paymentPage.orderPlacedTitle).toBeVisible();
-      await expect(paymentPage.orderConfirmation).toBeVisible();
-      const invoice = await paymentPage.downloadInvoice();
-      expect(invoice.suggestedFilename()).toMatch(/invoice/i);
+      await test.step('Revisar el pedido y escribir el comentario', async () => {
+        await expect(billingPage.rowFor(order.productName)).toBeVisible();
+        await billingPage.fillComment(order.comment);
+      });
+
+      await test.step('Pagar con tarjeta', async () => {
+        await billingPage.continueToPayment();
+        await paymentPage.payWithCard(checkoutData.card);
+      });
+
+      await test.step('Confirmar el pedido y descargar la factura', async () => {
+        await expect(paymentPage.orderPlacedTitle).toBeVisible();
+        await expect(paymentPage.orderConfirmation).toBeVisible();
+        const invoice = await paymentPage.downloadInvoice();
+        expect(invoice.suggestedFilename()).toMatch(/invoice/i);
+      });
     });
   });
 }
 
 // CP-CHECKOUT-02: validación intermedia. Sin sesión la tienda no deja avanzar al checkout.
 test('CP-CHECKOUT-02: sin sesión el checkout pide iniciar sesión', async ({
-  checkoutCartPage,
+  productPage,
+  cartPage,
   page,
   orderData,
 }) => {
-  await checkoutCartPage.addProduct(orderData.productName);
-  await expect(checkoutCartPage.rowFor(orderData.productName)).toBeVisible();
-  await checkoutCartPage.startCheckout();
-  await expect(checkoutCartPage.loginRequiredModal).toBeVisible();
-  await checkoutCartPage.registerLoginLink.click();
+  await productPage.addProduct(orderData.productName);
+  await cartPage.goto();
+  await expect(cartPage.rowFor(orderData.productName)).toBeVisible();
+  await cartPage.startCheckout();
+  await expect(cartPage.loginRequiredModal).toBeVisible();
+  await cartPage.registerLoginLink.click();
   await expect(page).toHaveURL(/\/login/);
 });
 

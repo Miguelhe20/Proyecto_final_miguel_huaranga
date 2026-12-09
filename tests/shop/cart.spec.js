@@ -1,46 +1,50 @@
-import { test, expect } from "../fixtures.js";
+import { test, expect, cartData } from '../fixtures.js';
 
-test.use({ baseURL: process.env.SHOP_URL });
+test.describe('Carrito', () => {
+  // El carrito no crea pedidos: se permite un reintento para clasificar pruebas inestables.
+  test.describe.configure({ retries: 1 });
 
-const products = ["Bolt Cutters", "Thor Hammer"];
-
-test.describe("Tienda", () => {
-  for (const name of products) {
-    test(`CP-TIENDA-01: agregar ${name} al carrito`, async ({
-      homePage,
+  // CP-CARRITO-01: el mismo flujo corre una vez por cada producto/cantidad del JSON.
+  for (const { productName, quantity } of cartData.items) {
+    test(`CP-CARRITO-01: agregar ${quantity} unidad(es) de ${productName} muestra cantidad y total`, async ({
       productPage,
       cartPage,
     }) => {
-      await homePage.openProduct(name);
-      await expect(productPage.title).toHaveText(name);
-      await productPage.addToCart();
-      await expect(productPage.confirmation).toBeVisible();
-      await productPage.openCart();
-      await expect(cartPage.rowFor(name)).toBeVisible();
-      await expect(cartPage.quantityOf(name)).toHaveValue("1");
+      await productPage.addProduct(productName, quantity);
+      await cartPage.goto();
+
+      const unitPrice = await cartPage.unitPrice(productName);
+      await expect(cartPage.rowFor(productName)).toBeVisible();
+      await expect(cartPage.quantityCell(productName)).toHaveText(String(quantity));
+      await expect(cartPage.totalCell(productName)).toContainText(String(unitPrice * quantity));
     });
   }
 
-  test("CP-TIENDA-02: agregar dos productos distintos al carrito", async ({
-    homePage,
+  test('CP-CARRITO-02: varios productos distintos quedan en el carrito', async ({
     productPage,
     cartPage,
   }) => {
-    const [productA, productB] = products;
+    await productPage.addProducts(cartData.multiple);
+    await cartPage.goto();
 
-    await homePage.openProduct(productA);
-    await productPage.addToCart();
-    await expect(productPage.confirmation).toBeVisible();
+    await expect(cartPage.rows).toHaveCount(cartData.multiple.length);
+    // Sin depender del orden en que la tienda los lista.
+    await expect
+      .poll(async () => (await cartPage.productNames.allTextContents()).sort())
+      .toEqual([...cartData.multiple].sort());
+  });
 
-    await homePage.goto();
-    await homePage.openProduct(productB);
-    await productPage.addToCart();
-    await expect(productPage.confirmation).toBeVisible();
+  test('CP-CARRITO-03: eliminar el único producto deja el carrito vacío', async ({
+    productPage,
+    cartPage,
+  }) => {
+    await productPage.addProduct(cartData.toRemove);
+    await cartPage.goto();
+    await expect(cartPage.rowFor(cartData.toRemove)).toBeVisible();
 
-    await productPage.openCart();
-    await expect(cartPage.rowFor(productA)).toBeVisible();
-    await expect(cartPage.rowFor(productB)).toBeVisible();
-    await expect(cartPage.quantityOf(productA)).toHaveValue("1");
-    await expect(cartPage.quantityOf(productB)).toHaveValue("1");
+    await cartPage.removeProduct(cartData.toRemove);
+
+    await expect(cartPage.emptyCartMessage).toBeVisible();
+    await expect(cartPage.rows).toHaveCount(0);
   });
 });

@@ -1,23 +1,31 @@
 import { readFileSync } from 'node:fs';
 import { test as base, expect } from '@playwright/test';
-import { CheckoutCartPage } from '../pages/CheckoutCartPage.js';
-import { CheckoutLoginPage } from '../pages/CheckoutLoginPage.js';
+import { LoginPage } from '../pages/LoginPage.js';
+import { ProductPage } from '../pages/ProductPage.js';
+import { CartPage } from '../pages/CartPage.js';
 import { BillingPage } from '../pages/BillingPage.js';
 import { PaymentPage } from '../pages/PaymentPage.js';
 
-const checkoutData = JSON.parse(
-  readFileSync(new URL('../test-data/checkout-data.json', import.meta.url), 'utf-8'),
-);
+// Lectura de JSON con fs: funciona igual con "type": "module" y sin configuración extra.
+function readJson(relativePath) {
+  return JSON.parse(readFileSync(new URL(relativePath, import.meta.url), 'utf-8'));
+}
+
+export const checkoutData = readJson('../test-data/checkout-data.json');
+export const cartData = readJson('../test-data/cart-data.json');
+export const invalidLogins = readJson('../test-data/invalid-logins.json');
 
 // Si falta una variable, aviso claro (se muestra el nombre, nunca el valor).
-function requireEnv(name) {
+export function requireEnv(name) {
   if (!process.env[name]) {
-    throw new Error(`Falta la variable ${name}. Copia .env.example a .env y complétala.`);
+    throw new Error(
+      `Falta la variable ${name}. Copia .env.example a .env y complétala (ver docs/CREDENCIALES_PRUEBA.md).`,
+    );
   }
   return process.env[name];
 }
 
-// Los anuncios del sitio tapan botones y vuelven inestable el test (mismo patrón que login.spec.js).
+// Los anuncios del sitio tapan botones y vuelven inestable el test.
 async function blockAds(page) {
   await page.route(/googlesyndication|doubleclick|googleads|adservice\.google/, (route) =>
     route.abort(),
@@ -36,11 +44,14 @@ export const test = base.extend({
     { auto: true },
   ],
 
-  checkoutCartPage: async ({ page }, use) => {
-    await use(new CheckoutCartPage(page));
+  loginPage: async ({ page }, use) => {
+    await use(new LoginPage(page));
   },
-  checkoutLoginPage: async ({ page }, use) => {
-    await use(new CheckoutLoginPage(page));
+  productPage: async ({ page }, use) => {
+    await use(new ProductPage(page));
+  },
+  cartPage: async ({ page }, use) => {
+    await use(new CartPage(page));
   },
   billingPage: async ({ page }, use) => {
     await use(new BillingPage(page));
@@ -49,14 +60,14 @@ export const test = base.extend({
     await use(new PaymentPage(page));
   },
 
-  // Sesión guardada: inicia sesión UNA vez por proceso (worker) y comparte el estado EN MEMORIA.
+  // Sesión guardada: inicia sesión UNA vez por worker y comparte el estado EN MEMORIA.
   // No se escribe ningún archivo con secretos.
   shopStorageState: [
     async ({ browser }, use) => {
       const context = await browser.newContext({ baseURL: requireEnv('BASE_URL') });
       const page = await context.newPage();
       await blockAds(page);
-      const loginPage = new CheckoutLoginPage(page);
+      const loginPage = new LoginPage(page);
       await loginPage.goto();
       await loginPage.login(requireEnv('LOGIN_EMAIL'), requireEnv('LOGIN_PASSWORD'));
       await expect(loginPage.loggedInAs).toBeVisible();
@@ -69,14 +80,15 @@ export const test = base.extend({
 
   // Camino hasta la dirección (con formulario de login): login -> producto -> carrito -> /checkout.
   checkoutAtBilling: async (
-    { checkoutLoginPage, checkoutCartPage, billingPage, orderData },
+    { loginPage, productPage, cartPage, billingPage, orderData },
     use,
   ) => {
-    await checkoutLoginPage.goto();
-    await checkoutLoginPage.login(requireEnv('LOGIN_EMAIL'), requireEnv('LOGIN_PASSWORD'));
-    await expect(checkoutLoginPage.loggedInAs).toBeVisible();
-    await checkoutCartPage.addProduct(orderData.productName);
-    await checkoutCartPage.startCheckout();
+    await loginPage.goto();
+    await loginPage.login(requireEnv('LOGIN_EMAIL'), requireEnv('LOGIN_PASSWORD'));
+    await expect(loginPage.loggedInAs).toBeVisible();
+    await productPage.addProduct(orderData.productName);
+    await cartPage.goto();
+    await cartPage.startCheckout();
     await billingPage.waitForSavedAddress();
     await use(billingPage);
   },
@@ -87,12 +99,16 @@ export const testWithSession = test.extend({
   storageState: async ({ shopStorageState }, use) => {
     await use(shopStorageState);
   },
-  checkoutAtBillingWithSession: async ({ checkoutCartPage, billingPage, orderData }, use) => {
-    await checkoutCartPage.addProduct(orderData.productName);
-    await checkoutCartPage.startCheckout();
+  checkoutAtBillingWithSession: async (
+    { productPage, cartPage, billingPage, orderData },
+    use,
+  ) => {
+    await productPage.addProduct(orderData.productName);
+    await cartPage.goto();
+    await cartPage.startCheckout();
     await billingPage.waitForSavedAddress();
     await use(billingPage);
   },
 });
 
-export { expect, checkoutData };
+export { expect };

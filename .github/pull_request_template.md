@@ -1,24 +1,22 @@
 ## Qué cambia
-Refactor de la suite de login (automationexercise.com) a Page Object Model.
+Suite web completa (autenticación, carrito y checkout) con reporte de ejecución, para automationexercise.com.
 
 ## Cambios
-- [ ] `pages/LoginPage.js`: locators y acciones (`goto`, `login`), sin `expect` ni datos de prueba
-- [ ] `tests/auth/login.spec.js`: `test.describe` + `beforeEach` + `loginPage.login(...)`
-- [ ] `baseURL` en `playwright.config.js`, leída desde `.env`
-- [ ] `.env.example` agregado; `.env` en `.gitignore`
+- [ ] `pages/`: un Page Object por pantalla, sin `expect` ni datos de prueba
+- [ ] `tests/auth/`, `tests/shop/`: casos con código `CP-…` en español
+- [ ] `test-data/*.json`: datos fuera del código, sin secretos
+- [ ] `tests/fixtures.js`: caminos repetidos y sesión guardada
+- [ ] `playwright.config.js`: reporter HTML + JSON, `screenshot: only-on-failure`, `trace: on-first-retry`
+- [ ] `README.md`: siete apartados y métricas iniciales con fecha
+- [ ] `.env.example` con nombres y sin valores; `.env` en `.gitignore`
 
 ## Checklist antes de aprobar
-- [ ] `npx playwright test --project=chromium` → 3 passed bajo «Autenticación»
-- [ ] `git status` no muestra `.env` ni `node_modules`
+- [ ] `npm run test:chromium` ejecutado y reporte abierto (`npm run report`)
+- [ ] Captura de la pantalla principal del reporte en `evidencias/`
+- [ ] Reintentos solo en pruebas que no crean pedidos (checkout sin reintentos)
+- [ ] Sin `waitForTimeout`; demos fuera de la suite
+- [ ] `git status` no muestra `.env`, `node_modules`, `playwright-report/`, `test-results/` ni `results.json`
 - [ ] Sin credenciales escritas en el código (solo `process.env`)
-- [ ] Sin `waitForTimeout`
 
 ## Evidencia
 Pega aquí la salida de la ejecución o una captura del reporte.
-
-## Entregable Semana 6: flujo transaccional (checkout)
-- [ ] `pages/`: `CheckoutCartPage`, `CheckoutLoginPage`, `BillingPage`, `PaymentPage`
-- [ ] `test-data/checkout-data.json` sin secretos; el flujo corre con más de un conjunto
-- [ ] `tests/fixtures.js` y `tests/shop/checkout.spec.js` (CP-CHECKOUT-01 a 04, `expect` en el test)
-- [ ] Esperas por estado, nunca por tiempo
-- [ ] `.env.example` con nombres y valores vacíos; el `.env` no se entrega

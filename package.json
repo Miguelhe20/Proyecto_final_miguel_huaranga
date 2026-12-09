@@ -4,15 +4,23 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "playwright test --project=chromium",
+    "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:list": "playwright test --list --project=chromium",
     "test:auth": "playwright test tests/auth --project=chromium",
-    "test:shop": "playwright test tests/shop --project=chromium --workers=1",
+    "test:cart": "playwright test tests/shop/cart.spec.js --project=chromium",
+    "test:shop": "playwright test tests/shop/checkout.spec.js --project=chromium --workers=1",
+    "test:stable": "playwright test tests/auth tests/shop/cart.spec.js --project=chromium --repeat-each=5",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
-    "test:stable": "playwright test -g \"CP-CHECKOUT-0[234]\" --project=chromium --workers=1 --repeat-each=5"
+    "demo:error": "playwright test -c playwright.demo.config.js",
+    "evidence:word": "node scripts/generate-word-evidence.js",
+    "evidence:word:demo": "node scripts/generate-word-evidence.js results-demo.json evidencias/reporte-fallos-demo.docx"
   },
   "devDependencies": {
     "@playwright/test": "^1.50.0",
+    "docx": "^9.0.0",
     "dotenv": "^16.4.5"
-  }
+  },
+  "description": "Suite Playwright (JavaScript) sobre automationexercise.com: autenticación, carrito y checkout, con Page Objects, datos en JSON y reporte HTML"
 }

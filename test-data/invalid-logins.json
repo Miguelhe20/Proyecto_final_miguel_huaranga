@@ -1,0 +1,14 @@
+[
+  {
+    "id": "CP-AUTH-02",
+    "name": "correo inexistente muestra mensaje de error",
+    "email": "no.existe.qa@ejemplo.com",
+    "usePasswordFromEnv": true
+  },
+  {
+    "id": "CP-AUTH-03",
+    "name": "contraseña incorrecta muestra mensaje de error",
+    "useEmailFromEnv": true,
+    "password": "ClaveIncorrecta!999"
+  }
+]

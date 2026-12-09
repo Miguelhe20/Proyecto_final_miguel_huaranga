@@ -1,9 +1,17 @@
 # Secretos: NUNCA se suben
 .env
+docs/credenciales-prueba.local.md
 
-# Dependencias y artefactos de Playwright
+# Dependencias y artefactos de Playwright (se generan en cada corrida)
 node_modules/
 test-results/
+test-results-demo/
 playwright-report/
+playwright-report-demo/
 blob-report/
+results.json
+results-demo.json
 playwright/.cache/
+
+# Reportes de fallos generados (Word): se versionan solo si decides entregarlos
+evidencias/reporte-fallos*.docx

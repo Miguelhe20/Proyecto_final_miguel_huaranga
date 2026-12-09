@@ -1,39 +1,57 @@
-import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/LoginPage.js';
+import { test, expect, invalidLogins, requireEnv } from '../fixtures.js';
 
-const MENSAJE_ERROR = 'Your email or password is incorrect!';
+// Datos EMBEBIDOS: pocos, propios de esta prueba y sin credenciales reales.
+const incompleteForms = [
+  { id: 'CP-AUTH-04', name: 'formulario vacío no inicia sesión', email: '', password: '' },
+  { id: 'CP-AUTH-05', name: 'correo sin arroba no inicia sesión', email: 'correo-sin-arroba', password: 'cualquiera' },
+];
 
 test.describe('Autenticación', () => {
-  let loginPage;
+  // Estas pruebas no crean datos: un reintento clasifica una prueba inestable.
+  test.describe.configure({ retries: 1 });
 
-  test.beforeEach(async ({ page }) => {
-    // Los anuncios del sitio a veces tapan botones y vuelven inestable el test.
-    await page.route(/googlesyndication|doubleclick|googleads/, (route) => route.abort());
-
-    loginPage = new LoginPage(page);
+  test.beforeEach(async ({ loginPage }) => {
     await loginPage.goto();
   });
 
-  test('login exitoso', async ({ page }) => {
-    await loginPage.login(process.env.LOGIN_EMAIL, process.env.LOGIN_PASSWORD);
+  test('CP-AUTH-01: login exitoso muestra la sesión iniciada', async ({ page, loginPage }) => {
+    await loginPage.login(requireEnv('LOGIN_EMAIL'), requireEnv('LOGIN_PASSWORD'));
 
-    // Esperas explícitas (3 assertions)
     await expect(page).toHaveURL(/^https:\/\/automationexercise\.com\/?$/, { timeout: 10000 });
-    await expect(page.getByText('Logged in as')).toBeVisible();
-    await expect(page.getByRole('link', { name: /Logout/ })).toBeVisible();
+    await expect(loginPage.loggedInAs).toBeVisible();
+    await expect(loginPage.logoutLink).toBeVisible();
   });
 
-  test('email inválido', async ({ page }) => {
-    await loginPage.login('no.existe.qa@ejemplo.com', process.env.LOGIN_PASSWORD);
+  // Data-driven con JSON: el mismo flujo, un caso por registro.
+  for (const { id, name, email, password } of invalidLogins) {
+    test(`${id}: ${name}`, async ({ page, loginPage }) => {
+      await loginPage.login(
+        email ?? requireEnv('LOGIN_EMAIL'),
+        password ?? requireEnv('LOGIN_PASSWORD'),
+      );
 
-    await expect(loginPage.errorMessage).toHaveText(MENSAJE_ERROR);
+      await expect(loginPage.errorMessage).toBeVisible();
+      await expect(page).toHaveURL(/\/login/);
+    });
+  }
+
+  // Data-driven con datos embebidos: el navegador bloquea el envío del formulario.
+  for (const { id, name, email, password } of incompleteForms) {
+    test(`${id}: ${name}`, async ({ page, loginPage }) => {
+      await loginPage.login(email, password);
+
+      await expect(page).toHaveURL(/\/login/);
+      await expect(loginPage.loggedInAs).toBeHidden();
+    });
+  }
+
+  test('CP-AUTH-06: cerrar sesión devuelve al formulario de login', async ({ page, loginPage }) => {
+    await loginPage.login(requireEnv('LOGIN_EMAIL'), requireEnv('LOGIN_PASSWORD'));
+    await expect(loginPage.loggedInAs).toBeVisible();
+
+    await loginPage.logout();
+
     await expect(page).toHaveURL(/\/login/);
-  });
-
-  test('contraseña inválida', async ({ page }) => {
-    await loginPage.login(process.env.LOGIN_EMAIL, 'ClaveIncorrecta!999');
-
-    await expect(loginPage.errorMessage).toHaveText(MENSAJE_ERROR);
-    await expect(page).toHaveURL(/\/login/);
+    await expect(loginPage.loginButton).toBeVisible();
   });
 });
