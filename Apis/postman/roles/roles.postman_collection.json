@@ -1,0 +1,963 @@
+{
+  "info": {
+    "_postman_id": "80e33462-3272-49fb-ac8f-a21286f855a7",
+    "name": "roles",
+    "description": "Matriz de acceso por credenciales para las APIs de cuenta de AutomationExercise: POST /verifyLogin, GET /getUserDetailByEmail, PUT /updateAccount y DELETE /deleteAccount, cada una sin credenciales, con la cuenta propietaria y con credenciales incorrectas.\n\nAutomationExercise no tiene tokens ni roles: la «identidad» es el par email + password. Cada petición anota en el entorno (variable resumenQA) una línea «MATRIZ | endpoint | escenario | real: código» para armar la matriz del reporte.\n\nLos casos de la web (API 8) tienen resultado documentado; el resto son hipótesis a confirmar al ejecutar y, si el real difiere, se reporta como hallazgo.\n\nRequiere el entorno «roles automationexercise» (baseUrl, email y password ya vienen cargados).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Preparación",
+      "item": [
+        {
+          "name": "DELETE deleteAccount – limpieza previa – sin validación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "console.log('Limpieza previa, responseCode: ' + res.responseCode);",
+                  "pm.test('La limpieza previa respondió con responseCode', () => pm.expect(res).to.have.property('responseCode'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Borra la cuenta de prueba si quedó de una ejecución anterior, para que el crear cuenta siguiente no falle por email duplicado. Responde 200 si existía y 404 si no: ambos son válidos.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST createAccount – cuenta propietaria – 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 201', () => pm.expect(res.responseCode).to.eql(201));",
+                  "pm.test('message = ' + \"User created!\", () => pm.expect(res.message).to.eql(\"User created!\"));",
+                  "if (pm.response.json().responseCode !== 201) { console.log('Flujo detenido en: ' + pm.info.requestName); postman.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createAccount"
+              ]
+            },
+            "description": "Crea la cuenta dueña de los datos (city=Lima). Usa {{email}} y {{password}} del entorno.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1990",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Laboratorio QA",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "Av. Giraldez 123",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Piso 2",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Peru",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12001",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Junin",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Lima",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "999888777",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 sin credenciales",
+      "item": [
+        {
+          "name": "POST verifyLogin sin parámetros – sin credenciales – 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | POST /verifyLogin | Sin credenciales | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 400', () => pm.expect(res.responseCode).to.eql(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "No se envía email ni password. Documentado en la web (API 8): 400."
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail sin email – sin credenciales – 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | GET /getUserDetailByEmail | Sin credenciales | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 400', () => pm.expect(res.responseCode).to.eql(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ]
+            },
+            "description": "Consulta sin el parámetro email. Hipótesis a confirmar: 400 por parámetro faltante."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT updateAccount sin parámetros – sin credenciales – 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | PUT /updateAccount | Sin credenciales | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 400', () => pm.expect(res.responseCode).to.eql(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateAccount"
+              ]
+            },
+            "description": "Actualizar sin email ni password. Hipótesis a confirmar: 400."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE deleteAccount sin parámetros – sin credenciales – 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | DELETE /deleteAccount | Sin credenciales | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 400', () => pm.expect(res.responseCode).to.eql(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Eliminar sin email ni password. Hipótesis a confirmar: 400."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 cuenta propietaria",
+      "item": [
+        {
+          "name": "POST verifyLogin – cuenta propietaria – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | POST /verifyLogin | Cuenta propietaria | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 200', () => pm.expect(res.responseCode).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "Fila de control: la dueña inicia sesión.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail – cuenta propietaria – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | GET /getUserDetailByEmail | Cuenta propietaria | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 200', () => pm.expect(res.responseCode).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{email}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                }
+              ]
+            },
+            "description": "Ojo: el contrato no pide contraseña para consultar por email. Cualquiera que conozca un email obtiene sus datos personales (ver fila de la carpeta 03)."
+          },
+          "response": []
+        },
+        {
+          "name": "PUT updateAccount – cuenta propietaria – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | PUT /updateAccount | Cuenta propietaria | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 200', () => pm.expect(res.responseCode).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateAccount"
+              ]
+            },
+            "description": "La dueña cambia city a Cusco.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1990",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Laboratorio QA",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "Av. Giraldez 123",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Piso 2",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Peru",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12001",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Junin",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Cusco",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "999888777",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 credenciales incorrectas",
+      "item": [
+        {
+          "name": "POST verifyLogin contraseña incorrecta – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | POST /verifyLogin | Contraseña incorrecta | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 404', () => pm.expect(res.responseCode).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "Email real con contraseña equivocada.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Incorrecta#000",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "PUT updateAccount contraseña incorrecta – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | PUT /updateAccount | Contraseña incorrecta | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 404', () => pm.expect(res.responseCode).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateAccount"
+              ]
+            },
+            "description": "Intento de modificar la cuenta ajena (city=Hackeada) con contraseña equivocada. Hipótesis: 404 sin cambios.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Incorrecta#000",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1990",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Laboratorio QA",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "Av. Giraldez 123",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Piso 2",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Peru",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12001",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Junin",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Hackeada",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "999888777",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail – city sin cambios tras el rechazo – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | GET /getUserDetailByEmail | Control tras PUT rechazado | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('city sigue siendo Cusco', () => pm.expect(res.user.city).to.eql('Cusco'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{email}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                }
+              ]
+            },
+            "description": "Control de integridad: si city sigue en Cusco, el PUT rechazado no modificó datos."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE deleteAccount contraseña incorrecta – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | DELETE /deleteAccount | Contraseña incorrecta | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 404', () => pm.expect(res.responseCode).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Intento de borrar la cuenta con contraseña equivocada. Hipótesis: 404 y la cuenta sigue existiendo.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Incorrecta#000",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail email inexistente – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | GET /getUserDetailByEmail | Email inexistente | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 404', () => pm.expect(res.responseCode).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email=no.existe.qa@test.example",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "no.existe.qa@test.example"
+                }
+              ]
+            },
+            "description": "Email que no pertenece a ninguna cuenta."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Limpieza",
+      "item": [
+        {
+          "name": "DELETE deleteAccount – cuenta propietaria – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nota = (t) => { pm.test(t, () => {}); pm.environment.set('resumenQA', (pm.environment.get('resumenQA') || '') + t + '\\n'); };",
+                  "nota('MATRIZ | DELETE /deleteAccount | Cuenta propietaria | real: ' + res.responseCode);",
+                  "pm.test('Código esperado 200', () => pm.expect(res.responseCode).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "La dueña elimina su cuenta de prueba.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "email",
+      "value": "mahestrella@hotmail.com"
+    },
+    {
+      "key": "password",
+      "value": "12345"
+    }
+  ]
+}

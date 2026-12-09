@@ -1,0 +1,1064 @@
+{
+  "info": {
+    "_postman_id": "de14871c-4ea7-4141-a2a1-8d4419695315",
+    "name": "AutomationExercise – Mocks",
+    "description": "10 peticiones al mock local ([http://localhost:4500](http://localhost:4500)), una por tipo de defecto sobre los endpoints de la colección de esquemas. Cada ruta del mock devuelve un defecto fabricado y cada test comprueba que el esquema lo detecta (verde = el esquema falló, como queremos).\n\nRequisitos: un mock encendido en el puerto 4500 que sirva estas rutas (sin el prefijo /api) con los cuerpos defectuosos indicados en la descripción de cada petición. La variable mockUrl ya viene en la colección.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 GET /productsList – falta un campo – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"products\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"products\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"name\",",
+              "          \"price\",",
+              "          \"brand\",",
+              "          \"category\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"name\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"price\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"category\": {",
+              "            \"type\": \"object\",",
+              "            \"required\": [",
+              "              \"usertype\",",
+              "              \"category\"",
+              "            ],",
+              "            \"properties\": {",
+              "              \"usertype\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [",
+              "                  \"usertype\"",
+              "                ],",
+              "                \"properties\": {",
+              "                  \"usertype\": {",
+              "                    \"type\": \"string\"",
+              "                  }",
+              "                }",
+              "              },",
+              "              \"category\": {",
+              "                \"type\": \"string\"",
+              "              }",
+              "            }",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/productsList",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "productsList"
+          ]
+        },
+        "description": "Ruta del mock: `GET {{mockUrl}}/productsList`. Defecto fabricado: el mock responde {\"responseCode\": 200} (sin products)."
+      },
+      "response": []
+    },
+    {
+      "name": "02 GET /productsList – tipo incorrecto – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"products\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"products\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"name\",",
+              "          \"price\",",
+              "          \"brand\",",
+              "          \"category\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"name\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"price\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"category\": {",
+              "            \"type\": \"object\",",
+              "            \"required\": [",
+              "              \"usertype\",",
+              "              \"category\"",
+              "            ],",
+              "            \"properties\": {",
+              "              \"usertype\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [",
+              "                  \"usertype\"",
+              "                ],",
+              "                \"properties\": {",
+              "                  \"usertype\": {",
+              "                    \"type\": \"string\"",
+              "                  }",
+              "                }",
+              "              },",
+              "              \"category\": {",
+              "                \"type\": \"string\"",
+              "              }",
+              "            }",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/productsList",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "productsList"
+          ]
+        },
+        "description": "Ruta del mock: `GET {{mockUrl}}/productsList`. Defecto fabricado: el mock responde un producto con \"id\": \"1\" (texto en vez de entero)."
+      },
+      "response": []
+    },
+    {
+      "name": "03 GET /brandsList – nulo inesperado – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"brands\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"brands\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"brand\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/brandsList",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "brandsList"
+          ]
+        },
+        "description": "Ruta del mock: `GET {{mockUrl}}/brandsList`. Defecto fabricado: el mock responde una marca con \"brand\": null."
+      },
+      "response": []
+    },
+    {
+      "name": "04 POST /searchProduct – falta un campo – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"products\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"products\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"name\",",
+              "          \"price\",",
+              "          \"brand\",",
+              "          \"category\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"name\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"price\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"category\": {",
+              "            \"type\": \"object\",",
+              "            \"required\": [",
+              "              \"usertype\",",
+              "              \"category\"",
+              "            ],",
+              "            \"properties\": {",
+              "              \"usertype\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [",
+              "                  \"usertype\"",
+              "                ],",
+              "                \"properties\": {",
+              "                  \"usertype\": {",
+              "                    \"type\": \"string\"",
+              "                  }",
+              "                }",
+              "              },",
+              "              \"category\": {",
+              "                \"type\": \"string\"",
+              "              }",
+              "            }",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/searchProduct",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "searchProduct"
+          ]
+        },
+        "description": "Ruta del mock: `POST {{mockUrl}}/searchProduct`. Defecto fabricado: el mock responde {\"products\": []} (sin responseCode).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "search_product",
+              "value": "top",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "05 POST /verifyLogin – tipo incorrecto – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/verifyLogin",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "verifyLogin"
+          ]
+        },
+        "description": "Ruta del mock: `POST {{mockUrl}}/verifyLogin`. Defecto fabricado: el mock responde {\"responseCode\": 200, \"message\": 123} (message numérico).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 POST /createAccount – falta un campo – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/createAccount",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "createAccount"
+          ]
+        },
+        "description": "Ruta del mock: `POST {{mockUrl}}/createAccount`. Defecto fabricado: el mock responde {\"responseCode\": 201} (sin message).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "QA Tester",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Mr",
+              "type": "text"
+            },
+            {
+              "key": "birth_date",
+              "value": "15",
+              "type": "text"
+            },
+            {
+              "key": "birth_month",
+              "value": "6",
+              "type": "text"
+            },
+            {
+              "key": "birth_year",
+              "value": "1990",
+              "type": "text"
+            },
+            {
+              "key": "firstname",
+              "value": "QA",
+              "type": "text"
+            },
+            {
+              "key": "lastname",
+              "value": "Tester",
+              "type": "text"
+            },
+            {
+              "key": "company",
+              "value": "Laboratorio QA",
+              "type": "text"
+            },
+            {
+              "key": "address1",
+              "value": "Av. Giraldez 123",
+              "type": "text"
+            },
+            {
+              "key": "address2",
+              "value": "Piso 2",
+              "type": "text"
+            },
+            {
+              "key": "country",
+              "value": "Peru",
+              "type": "text"
+            },
+            {
+              "key": "zipcode",
+              "value": "12001",
+              "type": "text"
+            },
+            {
+              "key": "state",
+              "value": "Junin",
+              "type": "text"
+            },
+            {
+              "key": "city",
+              "value": "Huancayo",
+              "type": "text"
+            },
+            {
+              "key": "mobile_number",
+              "value": "999888777",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 DELETE /deleteAccount – tipo incorrecto – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/deleteAccount",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "deleteAccount"
+          ]
+        },
+        "description": "Ruta del mock: `DELETE {{mockUrl}}/deleteAccount`. Defecto fabricado: el mock responde {\"responseCode\": \"200\", \"message\": \"Account deleted!\"} (código como texto).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 PUT /updateAccount – falta un campo – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/updateAccount",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "updateAccount"
+          ]
+        },
+        "description": "Ruta del mock: `PUT {{mockUrl}}/updateAccount`. Defecto fabricado: el mock responde {\"message\": \"User updated!\"} (sin responseCode).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "QA Tester",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Mr",
+              "type": "text"
+            },
+            {
+              "key": "birth_date",
+              "value": "15",
+              "type": "text"
+            },
+            {
+              "key": "birth_month",
+              "value": "6",
+              "type": "text"
+            },
+            {
+              "key": "birth_year",
+              "value": "1990",
+              "type": "text"
+            },
+            {
+              "key": "firstname",
+              "value": "QA",
+              "type": "text"
+            },
+            {
+              "key": "lastname",
+              "value": "Tester",
+              "type": "text"
+            },
+            {
+              "key": "company",
+              "value": "Laboratorio QA",
+              "type": "text"
+            },
+            {
+              "key": "address1",
+              "value": "Av. Giraldez 123",
+              "type": "text"
+            },
+            {
+              "key": "address2",
+              "value": "Piso 2",
+              "type": "text"
+            },
+            {
+              "key": "country",
+              "value": "Peru",
+              "type": "text"
+            },
+            {
+              "key": "zipcode",
+              "value": "12001",
+              "type": "text"
+            },
+            {
+              "key": "state",
+              "value": "Junin",
+              "type": "text"
+            },
+            {
+              "key": "city",
+              "value": "Huancayo",
+              "type": "text"
+            },
+            {
+              "key": "mobile_number",
+              "value": "999888777",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 GET /getUserDetailByEmail – falta un campo (anidado) – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"user\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"user\": {",
+              "      \"type\": \"object\",",
+              "      \"required\": [",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"email\",",
+              "        \"first_name\",",
+              "        \"last_name\",",
+              "        \"address1\",",
+              "        \"country\",",
+              "        \"state\",",
+              "        \"city\",",
+              "        \"zipcode\"",
+              "      ],",
+              "      \"properties\": {",
+              "        \"id\": {",
+              "          \"type\": \"integer\"",
+              "        },",
+              "        \"name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"email\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"title\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"birth_day\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"birth_month\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"birth_year\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"first_name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"last_name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"company\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"address1\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"address2\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"country\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"state\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"city\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"zipcode\": {",
+              "          \"type\": \"string\"",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/getUserDetailByEmail?email=qa@test.example",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "getUserDetailByEmail"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "qa@test.example"
+            }
+          ]
+        },
+        "description": "Ruta del mock: `GET {{mockUrl}}/getUserDetailByEmail`. Defecto fabricado: el mock responde un user sin email."
+      },
+      "response": []
+    },
+    {
+      "name": "10 GET /getUserDetailByEmail – tipo incorrecto (anidado) – esquema falla",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"user\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"user\": {",
+              "      \"type\": \"object\",",
+              "      \"required\": [",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"email\",",
+              "        \"first_name\",",
+              "        \"last_name\",",
+              "        \"address1\",",
+              "        \"country\",",
+              "        \"state\",",
+              "        \"city\",",
+              "        \"zipcode\"",
+              "      ],",
+              "      \"properties\": {",
+              "        \"id\": {",
+              "          \"type\": \"integer\"",
+              "        },",
+              "        \"name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"email\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"title\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"birth_day\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"birth_month\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"birth_year\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"first_name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"last_name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"company\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"address1\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"address2\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"country\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"state\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"city\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"zipcode\": {",
+              "          \"type\": \"string\"",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('El esquema detecta el defecto (debe fallar)', () =>",
+              "    pm.expect(() => pm.response.to.have.jsonSchema(esquema)).to.throw());"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{mockUrl}}/getUserDetailByEmail?email=qa@test.example",
+          "host": [
+            "{{mockUrl}}"
+          ],
+          "path": [
+            "getUserDetailByEmail"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "qa@test.example"
+            }
+          ]
+        },
+        "description": "Ruta del mock: `GET {{mockUrl}}/getUserDetailByEmail`. Defecto fabricado: el mock responde un user con \"id\": \"7\" (texto en vez de entero)."
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "mockUrl",
+      "value": "http://localhost:4500"
+    },
+    {
+      "key": "email",
+      "value": "mahestrella@hotmail.com"
+    },
+    {
+      "key": "password",
+      "value": "12345"
+    }
+  ]
+}

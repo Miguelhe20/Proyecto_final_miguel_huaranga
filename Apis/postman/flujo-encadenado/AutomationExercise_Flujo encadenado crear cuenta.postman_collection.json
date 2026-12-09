@@ -1,0 +1,1066 @@
+{
+  "info": {
+    "_postman_id": "4b55c171-c49c-40d0-adff-b641aa455b2a",
+    "name": "AutomationExercise – Flujo encadenado crear cuenta",
+    "description": "Flujo E2E de API sobre AutomationExercise: leer catálogo → crear cuenta → verificarla → buscar producto → actualizar → negativos → limpieza.\n\nSe ejecuta completo con Run collection (o Newman) en el orden de las carpetas. Las peticiones se encadenan con variables de colección (email, password, userId, productName, productBrand). Si la creación de la cuenta falla, el Runner se detiene.\n\nEntorno: «AutomationExercise – automatización». Los códigos se validan en el campo `responseCode` del cuerpo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "00 Preparación",
+      "item": [
+        {
+          "name": "DELETE deleteAccount – limpieza previa – sin validación",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "console.log('Limpieza previa, responseCode: ' + res.responseCode);",
+                  "pm.test('La limpieza previa respondió con responseCode', () => pm.expect(res).to.have.property('responseCode'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Borra la cuenta de prueba si quedó de una ejecución anterior, para que el crear cuenta siguiente no falle por email duplicado. Responde 200 si existía y 404 si no: ambos son válidos.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET productsList – catálogo disponible – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('products es un arreglo con datos', () => {",
+                  "    pm.expect(res.products).to.be.an('array').that.is.not.empty;",
+                  "});",
+                  "pm.test('Cada producto trae id, name, price, brand y category', () => {",
+                  "    res.products.forEach(p => {",
+                  "        pm.expect(p).to.have.all.keys('id', 'name', 'price', 'brand', 'category');",
+                  "        pm.expect(p.category).to.have.property('usertype');",
+                  "    });",
+                  "});",
+                  "const primero = res.products[0];",
+                  "pm.collectionVariables.set('productName', primero.name);",
+                  "pm.collectionVariables.set('productBrand', primero.brand);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productsList"
+              ]
+            },
+            "description": "Toma el primer producto del catálogo para usarlo en la búsqueda y en el cruce con las marcas."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "01 Crear cuenta",
+      "item": [
+        {
+          "name": "POST createAccount – cuenta válida – 201",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 201', () => pm.expect(res.responseCode).to.eql(201));",
+                  "pm.test('message = ' + \"User created!\", () => pm.expect(res.message).to.eql(\"User created!\"));",
+                  "if (pm.response.json().responseCode !== 201) { console.log('Flujo detenido en: ' + pm.info.requestName); postman.setNextRequest(null); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createAccount"
+              ]
+            },
+            "description": "Crea una cuenta propia para el flujo. Si falla, el Runner se detiene.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1990",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Laboratorio QA",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "Av. Giraldez 123",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Piso 2",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Peru",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12001",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Junin",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Huancayo",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "999888777",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 Verificar la cuenta creada",
+      "item": [
+        {
+          "name": "POST verifyLogin – login con la cuenta creada – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('message = ' + \"User exists!\", () => pm.expect(res.message).to.eql(\"User exists!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "La cuenta recién creada puede iniciar sesión.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail – datos de la cuenta – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('user.email y nombre coinciden con lo enviado', () => {",
+                  "    pm.expect(res.user.email).to.eql(pm.variables.get('email'));",
+                  "    pm.expect(res.user.name).to.eql('QA Tester');",
+                  "    pm.expect(res.user.city).to.eql('Huancayo');",
+                  "});",
+                  "pm.collectionVariables.set('userId', res.user.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{email}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                }
+              ]
+            },
+            "description": "Compara lo guardado con el cuerpo de createAccount."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 Catálogo",
+      "item": [
+        {
+          "name": "POST searchProduct – nombre del primer producto – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('El producto buscado aparece en el resultado', () => {",
+                  "    pm.expect(res.products.map(p => p.name)).to.include(pm.collectionVariables.get('productName'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/searchProduct",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "searchProduct"
+              ]
+            },
+            "description": "Busca por el nombre guardado en la preparación.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "search_product",
+                  "value": "{{productName}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET brandsList – la marca del producto existe – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('brands es un arreglo con id y brand', () => {",
+                  "    pm.expect(res.brands).to.be.an('array').that.is.not.empty;",
+                  "    res.brands.forEach(b => {",
+                  "        pm.expect(b.id).to.be.a('number');",
+                  "        pm.expect(b.brand).to.be.a('string').and.not.empty;",
+                  "    });",
+                  "});",
+                  "pm.test('La marca del producto está en la lista de marcas', () => {",
+                  "    pm.expect(res.brands.map(b => b.brand)).to.include(pm.collectionVariables.get('productBrand'));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/brandsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "brandsList"
+              ]
+            },
+            "description": "Cruza productsList con brandsList."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 Actualizar la cuenta",
+      "item": [
+        {
+          "name": "PUT updateAccount – cambiar ciudad y empresa – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('message = ' + \"User updated!\", () => pm.expect(res.message).to.eql(\"User updated!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/updateAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "updateAccount"
+              ]
+            },
+            "description": "Cambia city a Lima y company.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1990",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Empresa Actualizada",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "Av. Giraldez 123",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Piso 2",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Peru",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12001",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Junin",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Lima",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "999888777",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail – cambios reflejados – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('city y company actualizados', () => {",
+                  "    pm.expect(res.user.city).to.eql('Lima');",
+                  "    pm.expect(res.user.company).to.eql('Empresa Actualizada');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{email}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                }
+              ]
+            },
+            "description": "El GET posterior refleja el PUT."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 Negativos",
+      "item": [
+        {
+          "name": "POST createAccount – email ya registrado – 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 400', () => pm.expect(res.responseCode).to.eql(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/createAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "createAccount"
+              ]
+            },
+            "description": "Repite el email de la cuenta creada. Se espera rechazo 400.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "name",
+                  "value": "QA Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                },
+                {
+                  "key": "title",
+                  "value": "Mr",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_date",
+                  "value": "15",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_month",
+                  "value": "6",
+                  "type": "text"
+                },
+                {
+                  "key": "birth_year",
+                  "value": "1990",
+                  "type": "text"
+                },
+                {
+                  "key": "firstname",
+                  "value": "QA",
+                  "type": "text"
+                },
+                {
+                  "key": "lastname",
+                  "value": "Tester",
+                  "type": "text"
+                },
+                {
+                  "key": "company",
+                  "value": "Laboratorio QA",
+                  "type": "text"
+                },
+                {
+                  "key": "address1",
+                  "value": "Av. Giraldez 123",
+                  "type": "text"
+                },
+                {
+                  "key": "address2",
+                  "value": "Piso 2",
+                  "type": "text"
+                },
+                {
+                  "key": "country",
+                  "value": "Peru",
+                  "type": "text"
+                },
+                {
+                  "key": "zipcode",
+                  "value": "12001",
+                  "type": "text"
+                },
+                {
+                  "key": "state",
+                  "value": "Junin",
+                  "type": "text"
+                },
+                {
+                  "key": "city",
+                  "value": "Huancayo",
+                  "type": "text"
+                },
+                {
+                  "key": "mobile_number",
+                  "value": "999888777",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST verifyLogin – contraseña incorrecta – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 404', () => pm.expect(res.responseCode).to.eql(404));",
+                  "pm.test('message = ' + \"User not found!\", () => pm.expect(res.message).to.eql(\"User not found!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "Email real con contraseña equivocada.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Incorrecta#000",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST verifyLogin – sin email – 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 400', () => pm.expect(res.responseCode).to.eql(400));",
+                  "pm.test('message = ' + \"Bad request, email or password parameter is missing in POST request.\", () => pm.expect(res.message).to.eql(\"Bad request, email or password parameter is missing in POST request.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "Solo password.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST productsList – método no permitido – 405",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 405', () => pm.expect(res.responseCode).to.eql(405));",
+                  "pm.test('message = ' + \"This request method is not supported.\", () => pm.expect(res.message).to.eql(\"This request method is not supported.\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/productsList",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "productsList"
+              ]
+            },
+            "description": "El catálogo solo admite GET."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 Limpieza",
+      "item": [
+        {
+          "name": "DELETE deleteAccount – eliminar la cuenta creada – 200",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+                  "pm.test('message = ' + \"Account deleted!\", () => pm.expect(res.message).to.eql(\"Account deleted!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/deleteAccount",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "deleteAccount"
+              ]
+            },
+            "description": "Elimina la cuenta de prueba.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST verifyLogin – login tras eliminar – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 404', () => pm.expect(res.responseCode).to.eql(404));",
+                  "pm.test('message = ' + \"User not found!\", () => pm.expect(res.message).to.eql(\"User not found!\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/verifyLogin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "verifyLogin"
+              ]
+            },
+            "description": "La cuenta ya no existe.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "email",
+                  "value": "{{email}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{password}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET getUserDetailByEmail – cuenta eliminada – 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('responseCode del cuerpo = 404', () => pm.expect(res.responseCode).to.eql(404));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/getUserDetailByEmail?email={{email}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "getUserDetailByEmail"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "{{email}}"
+                }
+              ]
+            },
+            "description": "La consulta por email ya no encuentra la cuenta."
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "pm.test(\"Tiempo de respuesta menor a 3000 ms\", () => pm.expect(pm.response.responseTime).to.be.below(3000));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "email",
+      "value": "mahestrella@hotmail.com"
+    },
+    {
+      "key": "password",
+      "value": "12345"
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "productName",
+      "value": ""
+    },
+    {
+      "key": "productBrand",
+      "value": ""
+    }
+  ]
+}

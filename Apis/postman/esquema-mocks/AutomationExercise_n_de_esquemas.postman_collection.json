@@ -1,0 +1,1258 @@
+{
+  "info": {
+    "_postman_id": "8ccca136-1df7-4a50-b25e-c267a178664a",
+    "name": "AutomationExercise – Validación de esquemas",
+    "description": "Scripts de validación de esquema (pm.response.to.have.jsonSchema) para las 14 APIs de AutomationExercise. Cada esquema incluye required.\n\nEjecutar en orden con Run collection y el entorno «AutomationExercise – automatización».\n\nEl número al inicio del nombre es el de la lista de APIs de la web; el 11 (crear cuenta) corre antes del 14, 13, 07, 08, 09 y 10, y el 12 (eliminar cuenta) corre al final para limpiar. Los códigos se leen del campo `responseCode` del cuerpo.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 GET productsList – esquema ProductsResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"products\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"products\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"name\",",
+              "          \"price\",",
+              "          \"brand\",",
+              "          \"category\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"name\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"price\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"category\": {",
+              "            \"type\": \"object\",",
+              "            \"required\": [",
+              "              \"usertype\",",
+              "              \"category\"",
+              "            ],",
+              "            \"properties\": {",
+              "              \"usertype\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [",
+              "                  \"usertype\"",
+              "                ],",
+              "                \"properties\": {",
+              "                  \"usertype\": {",
+              "                    \"type\": \"string\"",
+              "                  }",
+              "                }",
+              "              },",
+              "              \"category\": {",
+              "                \"type\": \"string\"",
+              "              }",
+              "            }",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema ProductsResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/productsList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "productsList"
+          ]
+        },
+        "description": "Esquema: responseCode y products (array de producto con id, name, price, brand, category{usertype{usertype}, category})."
+      },
+      "response": []
+    },
+    {
+      "name": "02 POST productsList – esquema MessageResponse – 405",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 405', () => pm.expect(res.responseCode).to.eql(405));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/productsList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "productsList"
+          ]
+        },
+        "description": "Esquema de error: responseCode y message."
+      },
+      "response": []
+    },
+    {
+      "name": "03 GET brandsList – esquema BrandsResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"brands\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"brands\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"brand\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema BrandsResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/brandsList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "brandsList"
+          ]
+        },
+        "description": "Esquema: responseCode y brands (array de {id, brand})."
+      },
+      "response": []
+    },
+    {
+      "name": "04 PUT brandsList – esquema MessageResponse – 405",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 405', () => pm.expect(res.responseCode).to.eql(405));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/brandsList",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "brandsList"
+          ]
+        },
+        "description": "Esquema de error 405."
+      },
+      "response": []
+    },
+    {
+      "name": "05 POST searchProduct – esquema ProductsResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"products\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"products\": {",
+              "      \"type\": \"array\",",
+              "      \"items\": {",
+              "        \"type\": \"object\",",
+              "        \"required\": [",
+              "          \"id\",",
+              "          \"name\",",
+              "          \"price\",",
+              "          \"brand\",",
+              "          \"category\"",
+              "        ],",
+              "        \"properties\": {",
+              "          \"id\": {",
+              "            \"type\": \"integer\"",
+              "          },",
+              "          \"name\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"price\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"brand\": {",
+              "            \"type\": \"string\"",
+              "          },",
+              "          \"category\": {",
+              "            \"type\": \"object\",",
+              "            \"required\": [",
+              "              \"usertype\",",
+              "              \"category\"",
+              "            ],",
+              "            \"properties\": {",
+              "              \"usertype\": {",
+              "                \"type\": \"object\",",
+              "                \"required\": [",
+              "                  \"usertype\"",
+              "                ],",
+              "                \"properties\": {",
+              "                  \"usertype\": {",
+              "                    \"type\": \"string\"",
+              "                  }",
+              "                }",
+              "              },",
+              "              \"category\": {",
+              "                \"type\": \"string\"",
+              "              }",
+              "            }",
+              "          }",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema ProductsResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/searchProduct",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "searchProduct"
+          ]
+        },
+        "description": "Misma forma que productsList con search_product=top.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "search_product",
+              "value": "top",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "06 POST searchProduct sin parámetro – esquema MessageResponse – 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 400', () => pm.expect(res.responseCode).to.eql(400));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/searchProduct",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "searchProduct"
+          ]
+        },
+        "description": "Error 400 por falta de search_product."
+      },
+      "response": []
+    },
+    {
+      "name": "00 DELETE deleteAccount – limpieza previa – sin validación",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "console.log('Limpieza previa, responseCode: ' + res.responseCode);",
+              "pm.test('La limpieza previa respondió con responseCode', () => pm.expect(res).to.have.property('responseCode'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/deleteAccount",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "deleteAccount"
+          ]
+        },
+        "description": "Borra la cuenta de prueba si quedó de una ejecución anterior, para que el crear cuenta siguiente no falle por email duplicado. Responde 200 si existía y 404 si no: ambos son válidos.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "11 POST createAccount – esquema MessageResponse – 201",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 201', () => pm.expect(res.responseCode).to.eql(201));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/createAccount",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "createAccount"
+          ]
+        },
+        "description": "Preparación de la cuenta que usan los demás pasos.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "QA Tester",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Mr",
+              "type": "text"
+            },
+            {
+              "key": "birth_date",
+              "value": "15",
+              "type": "text"
+            },
+            {
+              "key": "birth_month",
+              "value": "6",
+              "type": "text"
+            },
+            {
+              "key": "birth_year",
+              "value": "1990",
+              "type": "text"
+            },
+            {
+              "key": "firstname",
+              "value": "QA",
+              "type": "text"
+            },
+            {
+              "key": "lastname",
+              "value": "Tester",
+              "type": "text"
+            },
+            {
+              "key": "company",
+              "value": "Laboratorio QA",
+              "type": "text"
+            },
+            {
+              "key": "address1",
+              "value": "Av. Giraldez 123",
+              "type": "text"
+            },
+            {
+              "key": "address2",
+              "value": "Piso 2",
+              "type": "text"
+            },
+            {
+              "key": "country",
+              "value": "Peru",
+              "type": "text"
+            },
+            {
+              "key": "zipcode",
+              "value": "12001",
+              "type": "text"
+            },
+            {
+              "key": "state",
+              "value": "Junin",
+              "type": "text"
+            },
+            {
+              "key": "city",
+              "value": "Huancayo",
+              "type": "text"
+            },
+            {
+              "key": "mobile_number",
+              "value": "999888777",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "14 GET getUserDetailByEmail – esquema UserDetailResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"user\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"user\": {",
+              "      \"type\": \"object\",",
+              "      \"required\": [",
+              "        \"id\",",
+              "        \"name\",",
+              "        \"email\",",
+              "        \"first_name\",",
+              "        \"last_name\",",
+              "        \"address1\",",
+              "        \"country\",",
+              "        \"state\",",
+              "        \"city\",",
+              "        \"zipcode\"",
+              "      ],",
+              "      \"properties\": {",
+              "        \"id\": {",
+              "          \"type\": \"integer\"",
+              "        },",
+              "        \"name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"email\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"title\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"birth_day\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"birth_month\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"birth_year\": {",
+              "          \"type\": [",
+              "            \"string\",",
+              "            \"integer\"",
+              "          ]",
+              "        },",
+              "        \"first_name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"last_name\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"company\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"address1\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"address2\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"country\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"state\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"city\": {",
+              "          \"type\": \"string\"",
+              "        },",
+              "        \"zipcode\": {",
+              "          \"type\": \"string\"",
+              "        }",
+              "      }",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema UserDetailResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/getUserDetailByEmail?email={{email}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "getUserDetailByEmail"
+          ],
+          "query": [
+            {
+              "key": "email",
+              "value": "{{email}}"
+            }
+          ]
+        },
+        "description": "Esquema: responseCode y user con datos de la cuenta."
+      },
+      "response": []
+    },
+    {
+      "name": "13 PUT updateAccount – esquema MessageResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/updateAccount",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "updateAccount"
+          ]
+        },
+        "description": "Confirmación de actualización.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "QA Tester",
+              "type": "text"
+            },
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            },
+            {
+              "key": "title",
+              "value": "Mr",
+              "type": "text"
+            },
+            {
+              "key": "birth_date",
+              "value": "15",
+              "type": "text"
+            },
+            {
+              "key": "birth_month",
+              "value": "6",
+              "type": "text"
+            },
+            {
+              "key": "birth_year",
+              "value": "1990",
+              "type": "text"
+            },
+            {
+              "key": "firstname",
+              "value": "QA",
+              "type": "text"
+            },
+            {
+              "key": "lastname",
+              "value": "Tester",
+              "type": "text"
+            },
+            {
+              "key": "company",
+              "value": "Laboratorio QA",
+              "type": "text"
+            },
+            {
+              "key": "address1",
+              "value": "Av. Giraldez 123",
+              "type": "text"
+            },
+            {
+              "key": "address2",
+              "value": "Piso 2",
+              "type": "text"
+            },
+            {
+              "key": "country",
+              "value": "Peru",
+              "type": "text"
+            },
+            {
+              "key": "zipcode",
+              "value": "12001",
+              "type": "text"
+            },
+            {
+              "key": "state",
+              "value": "Junin",
+              "type": "text"
+            },
+            {
+              "key": "city",
+              "value": "Lima",
+              "type": "text"
+            },
+            {
+              "key": "mobile_number",
+              "value": "999888777",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "07 POST verifyLogin – esquema MessageResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/verifyLogin",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "verifyLogin"
+          ]
+        },
+        "description": "Login válido.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "08 POST verifyLogin sin email – esquema MessageResponse – 400",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 400', () => pm.expect(res.responseCode).to.eql(400));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/verifyLogin",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "verifyLogin"
+          ]
+        },
+        "description": "Falta email.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "09 DELETE verifyLogin – esquema MessageResponse – 405",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 405', () => pm.expect(res.responseCode).to.eql(405));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/verifyLogin",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "verifyLogin"
+          ]
+        },
+        "description": "Método no permitido."
+      },
+      "response": []
+    },
+    {
+      "name": "10 POST verifyLogin inválido – esquema MessageResponse – 404",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 404', () => pm.expect(res.responseCode).to.eql(404));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/verifyLogin",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "verifyLogin"
+          ]
+        },
+        "description": "Credenciales inexistentes.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "no.existe.qa@test.example",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "Invalida#000",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "12 DELETE deleteAccount – esquema MessageResponse – 200",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const res = pm.response.json();",
+              "pm.test('responseCode del cuerpo = 200', () => pm.expect(res.responseCode).to.eql(200));",
+              "",
+              "const esquema = {",
+              "  \"type\": \"object\",",
+              "  \"required\": [",
+              "    \"responseCode\",",
+              "    \"message\"",
+              "  ],",
+              "  \"properties\": {",
+              "    \"responseCode\": {",
+              "      \"type\": \"integer\"",
+              "    },",
+              "    \"message\": {",
+              "      \"type\": \"string\"",
+              "    }",
+              "  }",
+              "};",
+              "",
+              "pm.test('Cumple el esquema MessageResponse', () =>",
+              "    pm.response.to.have.jsonSchema(esquema));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/deleteAccount",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "deleteAccount"
+          ]
+        },
+        "description": "Limpieza: elimina la cuenta creada en el paso 11.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "{{email}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "email",
+      "value": "mahestrella@hotmail.com"
+    },
+    {
+      "key": "password",
+      "value": "12345"
+    }
+  ]
+}
